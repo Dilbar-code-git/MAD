@@ -6,8 +6,10 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.cardview.widget.CardView;
 import com.expense.tracker.R;
 import com.expense.tracker.utils.CurrencyManager;
 import com.expense.tracker.utils.FirebaseManager;
@@ -19,6 +21,7 @@ public class AccountActivity extends AppCompatActivity {
     private Toolbar toolbar;
     private TextView tvUsername, tvEmail, tvTotalExpenses, tvExpenseCount;
     private Button btnSettings, btnLogout;
+    private CardView btnAnalysis, btnCurrency, btnExport;
     private ProgressBar progressBar;
     private BottomNavigationView bottomNavigation;
     private CurrencyManager currencyManager;
@@ -38,12 +41,18 @@ public class AccountActivity extends AppCompatActivity {
         tvExpenseCount = findViewById(R.id.tvExpenseCount);
         btnSettings = findViewById(R.id.btnSettings);
         btnLogout = findViewById(R.id.btnLogout);
+        btnAnalysis = findViewById(R.id.btnAnalysis);
+        btnCurrency = findViewById(R.id.btnCurrency);
+        btnExport = findViewById(R.id.btnExport);
         progressBar = findViewById(R.id.progressBar);
         bottomNavigation = findViewById(R.id.bottomNavigation);
 
         // Setup toolbar
         setSupportActionBar(toolbar);
-        toolbar.setNavigationIcon(R.drawable.ic_arrow_back);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            getSupportActionBar().setHomeAsUpIndicator(R.drawable.ic_arrow_back);
+        }
         toolbar.setNavigationOnClickListener(v -> finish());
 
         // Load user data
@@ -56,6 +65,19 @@ public class AccountActivity extends AppCompatActivity {
         });
 
         btnLogout.setOnClickListener(v -> showLogoutDialog());
+
+        btnAnalysis.setOnClickListener(v -> {
+            startActivity(new Intent(this, AnalysisActivity.class));
+        });
+
+        btnCurrency.setOnClickListener(v -> {
+            startActivity(new Intent(this, SettingsActivity.class));
+            Toast.makeText(this, "Select your preferred currency in settings", Toast.LENGTH_SHORT).show();
+        });
+
+        btnExport.setOnClickListener(v -> {
+            Toast.makeText(this, "Export feature coming soon! 🚀", Toast.LENGTH_SHORT).show();
+        });
 
         // Bottom navigation
         setupBottomNavigation();
@@ -132,7 +154,7 @@ public class AccountActivity extends AppCompatActivity {
                         }
                     }
 
-                    tvTotalExpenses.setText(currencyManager.formatAmount(total));
+                    tvTotalExpenses.setText(currencyManager.formatAmount(total, "INR"));
                     tvExpenseCount.setText(String.valueOf(count));
                 })
                 .addOnFailureListener(e -> progressBar.setVisibility(View.GONE));

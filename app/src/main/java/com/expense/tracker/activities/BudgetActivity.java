@@ -16,6 +16,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.expense.tracker.R;
 import com.expense.tracker.models.Budget;
 import com.expense.tracker.models.Expense;
+import com.expense.tracker.utils.CurrencyManager;
 import com.expense.tracker.utils.FirebaseManager;
 import com.expense.tracker.utils.ValidationUtils;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -199,6 +200,9 @@ public class BudgetActivity extends AppCompatActivity {
     private void displayBudgets() {
         budgetContainer.removeAllViews();
 
+        // Initialize currency manager for this display
+        CurrencyManager currencyManager = new CurrencyManager(this);
+
         for (Budget budget : budgetList) {
             View budgetCard = getLayoutInflater().inflate(R.layout.item_budget, null);
 
@@ -216,10 +220,10 @@ public class BudgetActivity extends AppCompatActivity {
             String icon = getCategoryIcon(budget.getCategory());
             tvIcon.setText(icon);
 
-            // Set data
+            // Set data WITH CURRENCY CONVERSION
             tvCategory.setText(budget.getCategory() + " Budget");
-            tvAmount.setText("Spent: ₹" + String.format("%.2f", budget.getCurrentSpent()));
-            tvLimit.setText("Limit: ₹" + String.format("%.2f", budget.getMonthlyLimit()));
+            tvAmount.setText("Spent: " + currencyManager.formatAmount(budget.getCurrentSpent(), "INR"));
+            tvLimit.setText("Limit: " + currencyManager.formatAmount(budget.getMonthlyLimit(), "INR"));
 
             int percentage = budget.getPercentageUsed();
             tvPercentage.setText(percentage + "%");
@@ -258,16 +262,13 @@ public class BudgetActivity extends AppCompatActivity {
 
             tvStatus.setTextColor(statusColor);
 
-            // Set rounded background color
             android.graphics.drawable.GradientDrawable drawable =
                     (android.graphics.drawable.GradientDrawable) tvStatus.getBackground().mutate();
             drawable.setColor(bgColor);
 
-            // Set progress bar color
             progressBudget.getProgressDrawable().setColorFilter(
                     progressColor, android.graphics.PorterDuff.Mode.SRC_IN);
 
-            // Buttons
             btnEdit.setOnClickListener(v -> showEditBudgetDialog(budget));
             btnDelete.setOnClickListener(v -> showDeleteDialog(budget));
 

@@ -123,6 +123,7 @@ public class AddExpenseActivity extends AppCompatActivity {
     private String detectCategory(String description) {
         description = description.toLowerCase();
 
+        // Food keywords
         if (description.contains("food") || description.contains("lunch") ||
                 description.contains("dinner") || description.contains("breakfast") ||
                 description.contains("restaurant") || description.contains("cafe") ||
@@ -133,6 +134,7 @@ public class AddExpenseActivity extends AppCompatActivity {
             return "Food";
         }
 
+        // Travel keywords
         if (description.contains("travel") || description.contains("bus") ||
                 description.contains("taxi") || description.contains("uber") ||
                 description.contains("ola") || description.contains("train") ||
@@ -142,6 +144,7 @@ public class AddExpenseActivity extends AppCompatActivity {
             return "Travel";
         }
 
+        // Shopping keywords
         if (description.contains("shop") || description.contains("amazon") ||
                 description.contains("flipkart") || description.contains("cloth") ||
                 description.contains("buy") || description.contains("mall") ||
@@ -150,6 +153,7 @@ public class AddExpenseActivity extends AppCompatActivity {
             return "Shopping";
         }
 
+        // Bills keywords
         if (description.contains("bill") || description.contains("electricity") ||
                 description.contains("water") || description.contains("internet") ||
                 description.contains("wifi") || description.contains("rent") ||
@@ -202,6 +206,13 @@ public class AddExpenseActivity extends AppCompatActivity {
                 .addOnSuccessListener(documentReference -> {
                     progressBar.setVisibility(View.GONE);
                     Toast.makeText(this, "Expense saved! ✅", Toast.LENGTH_SHORT).show();
+
+                    // Clear fields for next entry
+                    etAmount.setText("");
+                    etDescription.setText("");
+                    spinnerCategory.setSelection(0);
+
+                    // Or go back to home
                     finish();
                 })
                 .addOnFailureListener(e -> {

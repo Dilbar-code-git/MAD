@@ -4,11 +4,7 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.EditText;
 import android.widget.ProgressBar;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
@@ -22,7 +18,6 @@ import com.expense.tracker.utils.CurrencyManager;
 import com.expense.tracker.utils.FirebaseManager;
 import com.expense.tracker.utils.ValidationUtils;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.firestore.DocumentSnapshot;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -36,7 +31,6 @@ public class HomeActivity extends AppCompatActivity implements ExpenseAdapter.On
     private Toolbar toolbar;
     private TextView tvWelcome, tvTotalAmount;
     private RecyclerView recyclerView;
-    private FloatingActionButton fabAddExpense;
     private ProgressBar progressBar;
     private BottomNavigationView bottomNavigation;
 
@@ -83,6 +77,7 @@ public class HomeActivity extends AppCompatActivity implements ExpenseAdapter.On
                 startActivity(new Intent(this, BudgetActivity.class));
                 return false;
             } else if (itemId == R.id.nav_add) {
+                // Opens AddExpenseActivity (full page)
                 startActivity(new Intent(this, AddExpenseActivity.class));
                 return false;
             } else if (itemId == R.id.nav_analysis) {
@@ -159,82 +154,16 @@ public class HomeActivity extends AppCompatActivity implements ExpenseAdapter.On
                         });
 
                         adapter.updateList(expenseList);
-                        tvTotalAmount.setText(currencyManager.formatAmount(total));
+                        tvTotalAmount.setText(currencyManager.formatAmount(total, "INR"));
                     } else {
                         expenseList.clear();
                         adapter.updateList(expenseList);
-                        tvTotalAmount.setText(currencyManager.formatAmount(0));
+                        tvTotalAmount.setText(currencyManager.formatAmount(0, "INR"));
                     }
                 });
     }
 
-    private void showAddExpenseDialog() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_expense, null);
-        builder.setView(dialogView);
-
-        EditText etAmount = dialogView.findViewById(R.id.etAmount);
-        EditText etDescription = dialogView.findViewById(R.id.etDescription);
-        Spinner spinnerCategory = dialogView.findViewById(R.id.spinnerCategory);
-        Button btnSave = dialogView.findViewById(R.id.btnSave);
-        Button btnCancel = dialogView.findViewById(R.id.btnCancel);
-
-        etAmount.setHint("Amount (" + currencyManager.getCurrencySymbol() + ")");
-
-        String[] categories = {"Food", "Travel", "Shopping", "Bills", "Others"};
-        ArrayAdapter<String> categoryAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, categories);
-        categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinnerCategory.setAdapter(categoryAdapter);
-
-        AlertDialog dialog = builder.create();
-
-        etDescription.addTextChangedListener(new android.text.TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                String description = s.toString().toLowerCase();
-                String detectedCategory = detectCategory(description);
-
-                for (int i = 0; i < categories.length; i++) {
-                    if (categories[i].equals(detectedCategory)) {
-                        spinnerCategory.setSelection(i);
-                        break;
-                    }
-                }
-            }
-
-            @Override
-            public void afterTextChanged(android.text.Editable s) {}
-        });
-
-        btnSave.setOnClickListener(v -> {
-            String amountStr = etAmount.getText().toString().trim();
-            String description = etDescription.getText().toString().trim();
-            String category = spinnerCategory.getSelectedItem().toString();
-
-            if (!ValidationUtils.isValidAmount(amountStr)) {
-                etAmount.setError("Enter valid amount");
-                return;
-            }
-
-            if (!ValidationUtils.isValidDescription(description)) {
-                etDescription.setError("Enter description");
-                return;
-            }
-
-            double amount = Double.parseDouble(amountStr);
-            saveExpense(amount, description, category);
-            dialog.dismiss();
-        });
-
-        btnCancel.setOnClickListener(v -> dialog.dismiss());
-        dialog.show();
-    }
-
-    private String detectCategory(String description) {
+    public String detectCategory(String description) {
         description = description.toLowerCase();
 
         if (description.contains("food") || description.contains("lunch") ||
@@ -275,7 +204,7 @@ public class HomeActivity extends AppCompatActivity implements ExpenseAdapter.On
         return "Others";
     }
 
-    private void saveExpense(double amount, String description, String category) {
+    public void saveExpense(double amount, String description, String category) {
         String userId = FirebaseManager.getCurrentUserId();
         if (userId == null) return;
 
@@ -324,14 +253,14 @@ public class HomeActivity extends AppCompatActivity implements ExpenseAdapter.On
                 .setTitle("Delete Expense")
                 .setMessage("Delete this expense?\n\n" +
                         expense.getDescription() + " - " +
-                        currencyManager.formatAmount(expense.getAmount()))
+                        currencyManager.formatAmount(expense.getAmount(), "INR"))
                 .setPositiveButton("Delete", (dialog, which) -> deleteExpense(expense))
                 .setNegativeButton("Cancel", null)
                 .show();
     }
 
     private void deleteExpense(Expense expense) {
-        progressBar.setVisibility(View.GONE);
+        progressBar.setVisibility(View.VISIBLE);
 
         FirebaseManager.getFirestore()
                 .collection("expenses")

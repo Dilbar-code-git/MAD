@@ -3,13 +3,17 @@ package com.expense.tracker.activities;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
+import android.widget.ImageView;
+import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import com.expense.tracker.R;
 import com.expense.tracker.utils.FirebaseManager;
 
 public class SplashActivity extends AppCompatActivity {
 
-    private static final int SPLASH_DURATION = 2000; // 2 seconds
+    private static final int SPLASH_DURATION = 3000; // Increased to 3 seconds for better effect
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -18,6 +22,17 @@ public class SplashActivity extends AppCompatActivity {
 
         // Initialize Firebase in background
         FirebaseManager.initialize();
+
+        // Load views for animation
+        ImageView ivLogo = findViewById(R.id.ivLogo);
+        TextView tvAppName = findViewById(R.id.tvAppName);
+        TextView tvTagline = findViewById(R.id.tvTagline);
+
+        // Load and start animation
+        Animation fadeIn = AnimationUtils.loadAnimation(this, R.anim.fade_in);
+        ivLogo.startAnimation(fadeIn);
+        tvAppName.startAnimation(fadeIn);
+        tvTagline.startAnimation(fadeIn);
 
         // Navigate after delay
         new Handler().postDelayed(new Runnable() {
