@@ -4,6 +4,7 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Button;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -16,15 +17,9 @@ import com.expense.tracker.adapters.ExpenseAdapter;
 import com.expense.tracker.models.Expense;
 import com.expense.tracker.utils.CurrencyManager;
 import com.expense.tracker.utils.FirebaseManager;
-import com.expense.tracker.utils.ValidationUtils;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.firestore.DocumentSnapshot;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
 
 public class HomeActivity extends AppCompatActivity implements ExpenseAdapter.OnExpenseClickListener {
 
@@ -33,6 +28,7 @@ public class HomeActivity extends AppCompatActivity implements ExpenseAdapter.On
     private RecyclerView recyclerView;
     private ProgressBar progressBar;
     private BottomNavigationView bottomNavigation;
+    private Button btnCalendar;
 
     private ExpenseAdapter adapter;
     private ArrayList<Expense> expenseList;
@@ -51,6 +47,7 @@ public class HomeActivity extends AppCompatActivity implements ExpenseAdapter.On
         recyclerView = findViewById(R.id.recyclerView);
         progressBar = findViewById(R.id.progressBar);
         bottomNavigation = findViewById(R.id.bottomNavigation);
+        btnCalendar = findViewById(R.id.btnCalendar);
 
         setSupportActionBar(toolbar);
         toolbar.setTitle("Smart Expense Tracker");
@@ -59,6 +56,12 @@ public class HomeActivity extends AppCompatActivity implements ExpenseAdapter.On
         adapter = new ExpenseAdapter(this, expenseList, this);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(adapter);
+
+        // Calendar button click
+        if (btnCalendar != null) {
+            btnCalendar.setOnClickListener(v ->
+                    startActivity(new Intent(this, CalendarActivity.class)));
+        }
 
         fetchUserData();
         loadExpenses();
@@ -77,7 +80,6 @@ public class HomeActivity extends AppCompatActivity implements ExpenseAdapter.On
                 startActivity(new Intent(this, BudgetActivity.class));
                 return false;
             } else if (itemId == R.id.nav_add) {
-                // Opens AddExpenseActivity (full page)
                 startActivity(new Intent(this, AddExpenseActivity.class));
                 return false;
             } else if (itemId == R.id.nav_analysis) {
@@ -160,81 +162,6 @@ public class HomeActivity extends AppCompatActivity implements ExpenseAdapter.On
                         adapter.updateList(expenseList);
                         tvTotalAmount.setText(currencyManager.formatAmount(0, "INR"));
                     }
-                });
-    }
-
-    public String detectCategory(String description) {
-        description = description.toLowerCase();
-
-        if (description.contains("food") || description.contains("lunch") ||
-                description.contains("dinner") || description.contains("breakfast") ||
-                description.contains("restaurant") || description.contains("cafe") ||
-                description.contains("pizza") || description.contains("burger") ||
-                description.contains("biryani") || description.contains("meal") ||
-                description.contains("snack") || description.contains("coffee") ||
-                description.contains("tea") || description.contains("drink")) {
-            return "Food";
-        }
-
-        if (description.contains("travel") || description.contains("bus") ||
-                description.contains("taxi") || description.contains("uber") ||
-                description.contains("ola") || description.contains("train") ||
-                description.contains("flight") || description.contains("petrol") ||
-                description.contains("fuel") || description.contains("auto") ||
-                description.contains("metro") || description.contains("cab")) {
-            return "Travel";
-        }
-
-        if (description.contains("shop") || description.contains("amazon") ||
-                description.contains("flipkart") || description.contains("cloth") ||
-                description.contains("buy") || description.contains("mall") ||
-                description.contains("dress") || description.contains("shoes") ||
-                description.contains("store") || description.contains("purchase")) {
-            return "Shopping";
-        }
-
-        if (description.contains("bill") || description.contains("electricity") ||
-                description.contains("water") || description.contains("internet") ||
-                description.contains("wifi") || description.contains("rent") ||
-                description.contains("emi") || description.contains("mobile") ||
-                description.contains("recharge") || description.contains("insurance")) {
-            return "Bills";
-        }
-
-        return "Others";
-    }
-
-    public void saveExpense(double amount, String description, String category) {
-        String userId = FirebaseManager.getCurrentUserId();
-        if (userId == null) return;
-
-        progressBar.setVisibility(View.VISIBLE);
-
-        SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy", Locale.getDefault());
-        SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
-        String date = dateFormat.format(new Date());
-        String time = timeFormat.format(new Date());
-
-        Map<String, Object> expense = new HashMap<>();
-        expense.put("userId", userId);
-        expense.put("amount", amount);
-        expense.put("description", ValidationUtils.sanitizeInput(description));
-        expense.put("category", category);
-        expense.put("date", date);
-        expense.put("time", time);
-        expense.put("timestamp", com.google.firebase.Timestamp.now());
-
-        FirebaseManager.getFirestore()
-                .collection("expenses")
-                .add(expense)
-                .addOnSuccessListener(documentReference -> {
-                    progressBar.setVisibility(View.GONE);
-                    Toast.makeText(this, "Expense saved! ✅", Toast.LENGTH_SHORT).show();
-                })
-                .addOnFailureListener(e -> {
-                    progressBar.setVisibility(View.GONE);
-                    Toast.makeText(this, "Error: " + e.getMessage(),
-                            Toast.LENGTH_SHORT).show();
                 });
     }
 
